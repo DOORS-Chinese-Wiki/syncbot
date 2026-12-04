@@ -1,26 +1,38 @@
+<div align="center">
+
 # SyncBot
 
-DOORS 中文维基的同步工具，用于在英文维基、中文维基、腾讯文档和 Grist 之间同步模板、模块、成就、物品译名与修饰符数据。
+**Wiki data synchronization toolkit for DOORS Chinese Wiki**
 
-这是社区维护项目，与 LSPLASH、Roblox 或 DOORS 官方无隶属关系。
+**English** | [简体中文](README_zh-CN.md)
 
-## 功能
+[![License](https://img.shields.io/badge/License-CC%20BY--SA%204.0-B96C00?style=flat-square)](LICENSE)
+[![Python](https://img.shields.io/badge/Python-3.10%2B-2F1B15?style=flat-square)](#install)
+[![Backends](https://img.shields.io/badge/Sync-Wiki%20%7C%20Grist%20%7C%20Tencent%20Docs-5C3A21?style=flat-square)](#features)
 
-- 英文站 `Template:`、`Module:` 和重定向同步到中文站。
-- `Module:BadgeData`、`Module:ItemNames`、`Module:TranslationNotes` 和 `Module:ModifierData` 的双向或单向同步。
-- 腾讯文档到 Grist 的镜像，以及 Grist 到中文维基的回写。
-- 同步前生成计划，默认 dry-run；发生双端冲突时停止自动覆盖。
+[Features](#features) · [Install](#install) · [Configuration](#configuration) · [Commands](#commands) · [License](#license)
 
-数据源和同步流程可概括为：
+</div>
+
+<br>
+
+## Features
+
+Synchronizes templates, Lua modules, achievements, item names, and modifier data across the English wiki, Chinese wiki, Tencent Docs, and Grist. This is a community-maintained project and is not affiliated with LSPLASH, Roblox, or DOORS.
+
+- Syncs `Template:`, `Module:`, and redirects from the English wiki to the Chinese wiki.
+- One-way and two-way sync for `Module:BadgeData`, `Module:ItemNames`, `Module:TranslationNotes`, and `Module:ModifierData`.
+- Mirrors Tencent Docs into Grist and writes updates back to the Chinese wiki.
+- Defaults to dry-run with a preview plan and halts automatic overwrites on two-way conflicts.
 
 ```text
-英文维基  ->  中文维基
-腾讯文档  ->  Grist  <->  中文维基
+English Wiki  ->  Chinese Wiki
+Tencent Docs  ->  Grist  <->  Chinese Wiki
 ```
 
-## 安装
+## Install
 
-需要 Python 3.10+。
+Requires **Python 3.10+**:
 
 ```bash
 git clone https://github.com/DOORS-Chinese-Wiki/syncbot.git
@@ -29,47 +41,46 @@ python -m venv .venv
 .venv/bin/pip install -r requirements.txt
 ```
 
-Windows 下虚拟环境的 Pip 路径为 `.venv\Scripts\pip.exe`。
+On Windows, use `.venv\Scripts\pip.exe`.
 
-## 配置
+## Configuration
 
-仓库不包含账号或密钥。按需创建以下文件，并确保它们没有被提交：
+No credentials are committed to this repository. Create the files you need locally and keep them untracked (templates: `tencent_docs.env.example`, `deploy/grist/.env.example`):
 
-| 文件 | 用途 |
-|---|---|
-| `user-config.py` | Pywikibot 站点与账号 |
-| `user-password.py` | Pywikibot 密码或 bot password |
-| `tencent_docs.env` | 腾讯文档认证和表格 ID |
-| `grist.env` | Grist 地址、文档 ID 和 API Key |
+| File | Purpose |
+| :--- | :--- |
+| `user-config.py` | Pywikibot site and account configuration |
+| `user-password.py` | Pywikibot password or bot password |
+| `tencent_docs.env` | Tencent Docs credentials and spreadsheet IDs |
+| `grist.env` | Grist URL, document ID, and API key |
 
-可从 `tencent_docs.env.example` 和 `deploy/grist/.env.example` 开始配置。
-
-## 常用命令
+## Commands
 
 ```bash
-# 检查成就同步计划
+# Preview achievement sync plan
 python scripts/achievements_sync.py sync --backend grist
 
-# 物品译名与翻译说明
+# Item names and translation notes
 python scripts/item_names_sync.py sync --backend grist
 python scripts/translation_notes_sync.py --backend grist
 
-# 修饰符
+# Modifiers
 python scripts/modifiers_sync.py sync
 
-# 腾讯文档 -> Grist
+# Tencent Docs -> Grist
 python scripts/tencent_grist_bridge.py
 
-# 英文站模板与模块同步；先检查，再加 --apply
+# English wiki templates & modules (check first, then add --apply)
 python scripts/sync_templates.py --check-only
 python scripts/sync_templates.py --apply
 ```
 
-写操作默认关闭。确认 dry-run 结果后，再为支持 `--apply` 的脚本加上该参数。
+Write operations are disabled by default; add `--apply` after reviewing the dry-run output. See [scripts/README.md](scripts/README.md) for the full script list and [manifests/README.md](manifests/README.md) for push manifests.
 
-完整脚本清单见 [scripts/README.md](scripts/README.md)，推送清单见 [manifests/README.md](manifests/README.md)。
+<details>
+<summary>Offline tests & deployment</summary>
 
-## 测试
+### Offline Tests
 
 ```bash
 python scripts/test_achievements_sync.py
@@ -77,12 +88,14 @@ python scripts/test_item_names_sync.py
 python scripts/test_translation_notes_sync.py
 ```
 
-这些测试只使用本地样例，不会访问维基、腾讯文档或 Grist。
+These tests use local fixtures only and do not contact the wiki, Tencent Docs, or Grist.
 
-## 部署
+### Deployment
 
-`deploy/` 提供 systemd、timer 和 Grist Docker 配置的示例。部署前请修改示例中的路径、账号和环境文件。
+`deploy/` contains example systemd units, timers, and a Grist Docker Compose setup (`deploy/grist/README.md`). Update paths, accounts, and environment files before deploying.
 
-## 许可
+</details>
 
-代码采用 CC BY-SA 4.0，详见 [LICENSE](LICENSE)。从 DOORS Wiki 同步的文本和模板同样遵循 CC BY-SA 4.0；游戏素材不包含在本仓库中。
+## License
+
+Code is licensed under [CC BY-SA 4.0](LICENSE). Text and templates synced from DOORS Wiki follow CC BY-SA 4.0 as well; game assets are not included in this repository.
